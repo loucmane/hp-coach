@@ -1,6 +1,8 @@
 ---
 name: expert-language-review
 description: Use when adjudicating generated HP exam reading content (LÄS Swedish or ELF English) for native-expert language quality — before approving a unit for students, when a fluent read says "looks fine," or when reviewing a batch's Swedish/English for calques, register, agreement, spelling-variety, and answer-key language.
+metadata:
+  audience: worker
 ---
 
 # Expert language review (HP LÄS / ELF)

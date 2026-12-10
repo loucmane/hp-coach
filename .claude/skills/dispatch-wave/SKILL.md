@@ -1,6 +1,8 @@
 ---
 name: dispatch-wave
 description: Orchestrate a wave of parallel subagents over backlog tasks — tiered models for budget, orchestrator verifies and ships. Use when the owner asks to run several tasks in parallel via subagents.
+metadata:
+  audience: coordinator
 ---
 
 # Dispatch wave — tiered subagent orchestration
