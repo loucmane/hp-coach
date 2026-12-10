@@ -1,6 +1,8 @@
 ---
 name: integrated-review
 description: Use as the FINAL whole-unit correctness sweep of a generated HP item after it has passed the mechanical gates, the blind gates, and both expert reviews — the integrated read that cross-checks passage, stems, options, keys, rationales, glossary, and metadata against EACH OTHER for consistency and correctness that no single-dimension gate can see (a rationale that no longer matches an edited option, a number that won't reconcile, a rationale that contradicts itself, a distractor that is actually defensible once you read everything together, a cross-question leak).
+metadata:
+  audience: worker
 ---
 
 # Integrated review — the final whole-unit sweep

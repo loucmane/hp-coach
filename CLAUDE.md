@@ -203,7 +203,7 @@ not active task state.
 - The project-local agent owns intent, sequencing, task selection, scope, and
   acceptance. Gas City is the delegated execution layer.
 - Consult `gc-city`, `gc-rigs`, `gc-agents`, `gc-work`, and `gc-dispatch`, then
-  use the project-local `gas-city-coordinator` skill.
+  use the project-local `hpfetcher-coordinator` skill.
 - The registered rig is `hpfetcher`. Use `/home/loucmane/gascity/bin/gc` with
   `GC_HOME=/home/loucmane/gascity/home`, the full inherited `BEADS_*` scrub,
   and explicit `--rig hpfetcher` routing for every Beads operation.

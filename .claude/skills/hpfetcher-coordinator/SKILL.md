@@ -1,9 +1,11 @@
 ---
-name: gas-city-coordinator
+name: hpfetcher-coordinator
 description: Coordinate hpfetcher's Beads-authoritative work through its native Gas City rig. Use when reconciling project work, choosing or inspecting beads, proposing or monitoring delegated work, reviewing delivery evidence, or responding to continue/go/next requests after the Taskmaster-to-Beads cutover. Never treat frozen Taskmaster or Aegis state as active task authority.
+metadata:
+  audience: coordinator
 ---
 
-# Gas City Coordinator
+# hpfetcher Coordinator
 
 Beads is the sole active task authority. Preserve `.taskmaster/` and `.aegis/`
 as frozen historical evidence; never update, repair, regenerate, or re-import

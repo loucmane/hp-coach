@@ -1,6 +1,8 @@
 ---
 name: obsidian-worklog
 description: Create and maintain append-forward Obsidian worklogs for native hpfetcher Beads work. Use when a Claude or Codex worker starts, updates, hands off, reviews, or closes an hpfetcher bead. Write only the bead's `GasCity/hpfetcher/Docs/worklogs/` note; never edit generated `Tasks/` projection files or treat vault content as task authority.
+metadata:
+  audience: both
 ---
 
 # Obsidian Worklog

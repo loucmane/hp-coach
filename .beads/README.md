@@ -4,7 +4,7 @@ This directory identifies the hpfetcher rig's native Beads database. Beads is
 the sole active task authority. Historical `.taskmaster/` and `.aegis/` data
 remain preserved but are not active task state.
 
-Project agents coordinate through the project-local `gas-city-coordinator`
+Project agents coordinate through the project-local `hpfetcher-coordinator`
 skill. The project-local agent owns intent, sequencing, task selection, and
 acceptance; Gas City owns delegated execution.
 
