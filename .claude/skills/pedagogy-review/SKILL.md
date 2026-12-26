@@ -1,6 +1,8 @@
 ---
 name: pedagogy-review
 description: Use when adjudicating generated HP exam items (LÄS / ELF) for pedagogical and psychometric soundness — before approving a unit for students, to check whether a test-wise student could score without reading, whether each distractor teaches a real misconception, and whether the rationale (the teaching payload) is factually correct — beyond what the mechanical gates and language review already verify.
+metadata:
+  audience: worker
 ---
 
 # Pedagogy review (HP LÄS / ELF item quality)
