@@ -58,7 +58,7 @@ describe('PedagogyPanel (M2 graded rewrite)', () => {
     mockExplanation = EXPLANATION
     renderPanel()
     expect(await screen.findByText(/Rätt svar är a\)/)).toBeInTheDocument()
-    expect(screen.getByText(/Häng med i varför/)).toBeInTheDocument()
+    expect(await screen.findByText(/Häng med i varför/)).toBeInTheDocument()
     // The old coach-voice line is gone.
     expect(screen.queryByText(/Fel den här gången/)).not.toBeInTheDocument()
   })
