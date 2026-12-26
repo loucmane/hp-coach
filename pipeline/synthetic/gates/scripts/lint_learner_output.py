@@ -4,9 +4,8 @@
 Ägardom 2026-08-31 (bead hpf-y1p4, batch16 ÄGARBLICK 6). The P5 bank's
 rationale fields legitimately carry (1) snake_case taxonomy labels
 (112/114 units), (2) the anglicism *hedgat* (30/114), and (3) gate-internal
-meta-commentary. None of that may reach learner-facing prose. The rendered
-store (data/explanations/) is clean today — this lint makes that property
-enforced instead of accidental. Run it on RENDERED learner text only;
+meta-commentary. Those internal uses must stay out of learner-facing prose.
+Run this lint on RENDERED learner text only;
 it must NOT be pointed at the bank's internal adjudication metadata.
 
 Checks, per JSON string value (or raw text file):
@@ -14,7 +13,8 @@ Checks, per JSON string value (or raw text file):
              compared with case, diacritics and underscores folded
              (WORLD_KNOWLEDGE, tone_misread, författarens_hållning); with
              --strict also any formula-style snake_case token (värde_B)
-  L2-HEDGAT  hedgat/hedgad/hedgar/hedgade/hedgning (any case)
+  L2-HEDGAT  hedgat/hedgad/hedgar/hedgade/hedgning (any case), with exact
+             exceptions for reviewed MEK teaching contexts
   L2-GATEREF gate-internal references: mech.py, M-FORM/M-ECHO/M-TELL/
              M-SCHEMA/M-BANDS/M-PLAGIARISM, G-KEY/G-STEM/G-SPRAK/G-SPRÅK/
              G-DISTRACTOR/G-REGISTER/G-ENG, absolutiser/absolutizer list,
@@ -374,7 +374,7 @@ def _is_label(token: str) -> bool:
     return any(entry in folded for entry in _TIER1)
 
 
-def _is_style_token(token: str) -> bool:
+def _is_formula_style_token(token: str) -> bool:
     return len(token) >= 5 and any(sum(c.isalpha() for c in seg) >= 2 for seg in token.split("_"))
 
 
@@ -387,11 +387,9 @@ class _Snake:
     reads the scanned text and then its rendered views (_views, round 7).
     Tier 2 (only with --strict): any other snake token of length >= 5 with
     a >=2-letter segment — improvised formula variable names (värde_B,
-    antal_A, K_diff). Those are a bounded STYLE debt (bead hpf-gyo5,
-    non-blocking, inspect-before-replace), not gate-internal leakage, and
-    the store's math-preservation contract protects them from blind
-    rewriting. Tier 2 judges the stored spelling, so it reads the scanned text
-    only: a LaTeX subscript such as V_{\\text{ny}} is notation, not debt.
+    antal_A, K_diff). Review these style findings in context before editing
+    formulas (bead hpf-gyo5). Tier 2 reads only the stored spelling, which
+    keeps LaTeX subscripts such as V_{\\text{ny}} out of the style check.
     Pure subscript notation (v_r, a_n, K_2007) never flags in either tier.
     search() expects canonical text: scan_text, its only caller, normalizes
     to NFC before any rule runs.
@@ -401,42 +399,61 @@ class _Snake:
         self.strict = strict
 
     def search(self, text):
-        fallback = None
         for m in _SNAKE_TOKEN.finditer(text):
             if _is_label(m.group(0)):
                 return m
-            if self.strict and fallback is None and _is_style_token(m.group(0)):
-                fallback = m
         for view in _views(text):
             for m in _SNAKE_TOKEN.finditer(view.text):
                 if _is_label(m.group(0)):
                     return view.hit(text, m)
-        return fallback
+        if self.strict:
+            return next((m for m in _SNAKE_TOKEN.finditer(text)
+                         if _is_formula_style_token(m.group(0))), None)
+        return None
 
 
 class _Rendered:
     """A rule that holds on the scanned text and on each rendered view of it."""
 
-    def __init__(self, *patterns):
+    def __init__(self, *patterns, allowed_contexts: re.Pattern | None = None):
         self.patterns = patterns
+        self.allowed_contexts = allowed_contexts
 
     def search(self, text):
+        # Check exceptions against source offsets, including for rendered hits.
+        allowed_spans = ()
+        if self.allowed_contexts is not None:
+            allowed_spans = tuple(m.span() for m in self.allowed_contexts.finditer(text))
+
+        def is_allowed(hit):
+            return any(a <= hit.start() and hit.end() <= b for a, b in allowed_spans)
+
         for rx in self.patterns:
-            m = rx.search(text)
-            if m:
-                return m
+            for hit in rx.finditer(text):
+                if not is_allowed(hit):
+                    return hit
         for view in _views(text):
             for rx in self.patterns:
-                m = rx.search(view.text)
-                if m:
-                    return view.hit(text, m)
+                for m in rx.finditer(view.text):
+                    hit = view.hit(text, m)
+                    if not is_allowed(hit):
+                        return hit
         return None
 
 
 SNAKE = _Snake()
 # Word bounds are "no letter or digit beside it" rather than \b, so an
 # underscore beside the word cannot hide it (_hedgat_, round 7).
-HEDGAT = _Rendered(re.compile(r"(?<![^\W_])hedg(?:at|ad|ar|ade|ning)(?![^\W_])", re.IGNORECASE))
+# host-2017-verb2-MEK-025 uses the term to explain the effect of a specific
+# qualifier. Each exception covers only the occurrence in its exact sentence.
+_HEDGNING_CONTEXTS = (
+    'Och "i vissa avseenden" är hedgning som inte fångar förstärkningen i "rent av".',
+    '"I vissa avseenden" är hedgning.',
+)
+HEDGAT = _Rendered(
+    re.compile(r"(?<![^\W_])hedg(?:at|ad|ar|ade|ning)(?![^\W_])", re.IGNORECASE),
+    allowed_contexts=re.compile("|".join(map(re.escape, _HEDGNING_CONTEXTS))),
+)
 # Gate names — hardened per the 2026-08-31 GC review: case-INSENSITIVE for
 # G-* gates and mech.py (no Swedish collision), and for M-* gates with a
 # guard that exempts math prose like "k-m-form" / "kx + m-form" (a gate
